@@ -1,6 +1,79 @@
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
 import { Toaster } from 'react-hot-toast';
 
+import ProtectedRoute from './ui/ProtectedRoute';
+import AppLayout from './ui/AppLayout';
+
+import ErrorPage from './pages/ErrorPage';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Bookings from './pages/Bookings';
+import Booking from './pages/Booking';
+import Checkin from './pages/Checkin';
+import Cabins from './pages/Cabins';
+import Users from './pages/Users';
+import Settings from './pages/Settings';
+import Account from './pages/Account';
+
 import GlobalStyles from './styles/GlobalStyles';
+
+const router = createBrowserRouter([
+  {
+    errorElement: <ErrorPage />,
+    children: [
+      {
+        path: '/login',
+        Component: Login,
+      },
+      {
+        path: '/',
+        element: (
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate replace to="/dashboard" />,
+          },
+          {
+            path: '/dashboard',
+            Component: Dashboard,
+          },
+          {
+            path: '/bookings',
+            Component: Bookings,
+          },
+          {
+            path: '/bookings/:bookingId',
+            Component: Booking,
+          },
+          {
+            path: '/checkin/:bookingId',
+            Component: Checkin,
+          },
+          {
+            path: '/cabins',
+            Component: Cabins,
+          },
+          {
+            path: '/users',
+            Component: Users,
+          },
+          {
+            path: '/settings',
+            Component: Settings,
+          },
+          {
+            path: '/account',
+            Component: Account,
+          },
+        ],
+      },
+    ],
+  },
+]);
 
 export default function App() {
   return (
@@ -8,7 +81,8 @@ export default function App() {
       {/* CSS Variables and CSS Reset */}
       <GlobalStyles />
 
-      <h1>The Wild Oasis</h1>
+      {/* Global UI/Navigation State */}
+      <RouterProvider router={router} />
 
       {/* React Notifications */}
       <Toaster
