@@ -1,3 +1,5 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
 import { Toaster } from 'react-hot-toast';
 
@@ -16,6 +18,14 @@ import Settings from './pages/Settings';
 import Account from './pages/Account';
 
 import GlobalStyles from './styles/GlobalStyles';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 0,
+    },
+  },
+});
 
 const router = createBrowserRouter([
   {
@@ -78,33 +88,38 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <>
-      {/* CSS Variables and CSS Reset */}
-      <GlobalStyles />
+      {/* Global Remote State */}
+      <QueryClientProvider client={queryClient}>
+        <ReactQueryDevtools initialIsOpen={false} />
 
-      {/* Global UI/Navigation State */}
-      <RouterProvider router={router} />
+        {/* CSS Variables and CSS Reset */}
+        <GlobalStyles />
 
-      {/* React Notifications */}
-      <Toaster
-        position="top-center"
-        gutter={12}
-        containerStyle={{ margin: '8px' }}
-        toastOptions={{
-          success: {
-            duration: 3_000,
-          },
-          error: {
-            duration: 5_000,
-          },
-          style: {
-            maxWidth: '500px',
-            padding: '16px 24px',
-            fontSize: '16px',
-            color: 'var(--color-grey-700)',
-            backgroundColor: 'var(--color-grey-0)',
-          },
-        }}
-      />
+        {/* Global UI/Navigation State */}
+        <RouterProvider router={router} />
+
+        {/* React Notifications */}
+        <Toaster
+          position="top-center"
+          gutter={12}
+          containerStyle={{ margin: '8px' }}
+          toastOptions={{
+            success: {
+              duration: 3_000,
+            },
+            error: {
+              duration: 5_000,
+            },
+            style: {
+              maxWidth: '500px',
+              padding: '16px 24px',
+              fontSize: '16px',
+              color: 'var(--color-grey-700)',
+              backgroundColor: 'var(--color-grey-0)',
+            },
+          }}
+        />
+      </QueryClientProvider>
     </>
   );
 }
