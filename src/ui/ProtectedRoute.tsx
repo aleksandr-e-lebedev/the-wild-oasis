@@ -4,6 +4,8 @@ import styled from 'styled-components';
 
 import Spinner from './Spinner';
 
+import { useUser } from '@/features/authentication/useUser';
+
 const FullPage = styled.div`
   height: 100vh;
 
@@ -21,8 +23,7 @@ export interface ProtectedRouteProps {
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   // 1. Load the authenticated user
   // Global Remote State
-  const isLoading = false;
-  const isAuthenticated = true;
+  const { isLoading, isAuthenticated } = useUser();
 
   // Global UI/Navigation State
   const navigate = useNavigate();

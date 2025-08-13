@@ -6,17 +6,31 @@ import Input from '@/ui/Input';
 import Button from '@/ui/Button';
 import SpinnerMini from '@/ui/SpinnerMini';
 
+import { useLogin } from './useLogin';
+
 export default function LoginForm() {
   // Global Remote State
-  const isPending = false;
+  const { isPending, login } = useLogin();
 
   // Local UI State
+  // Email and Password are pre-filled for demo purposes.
   const [email, setEmail] = useState('demo@example.com');
   const [password, setPassword] = useState('qwertyuiop');
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    return;
+
+    if (!email || !password) return;
+
+    login(
+      { email, password },
+      {
+        onError: () => {
+          setEmail('');
+          setPassword('');
+        },
+      },
+    );
   }
 
   return (
