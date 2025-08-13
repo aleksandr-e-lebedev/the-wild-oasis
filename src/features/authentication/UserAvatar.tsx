@@ -2,6 +2,9 @@ import styled from 'styled-components';
 
 import defaultUserAvatar from '@/assets/default-user.jpg';
 
+import type { UserMetadata } from '@/services/apiAuth';
+import { useUser } from './useUser';
+
 const StyledUserAvatar = styled.div`
   display: flex;
   align-items: center;
@@ -27,12 +30,15 @@ const Avatar = styled.img`
 
 export default function UserAvatar() {
   // Global Remote State
-  const user = null;
+  const { user } = useUser();
 
   return (
     <StyledUserAvatar>
-      <Avatar src={defaultUserAvatar} alt="Avatar of %USER_NAME%" />
-      <span>%USER_NAME%</span>
+      <Avatar
+        src={(user?.user_metadata as UserMetadata).avatar || defaultUserAvatar}
+        alt={`Avatar of ${(user?.user_metadata as UserMetadata).fullName}`}
+      />
+      <span>{(user?.user_metadata as UserMetadata).fullName}</span>
     </StyledUserAvatar>
   );
 }

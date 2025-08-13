@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getCurrentUser } from '@/services/apiAuth';
 
 export function useUser() {
-  // Global Remote State Management
+  // Global Remote State
   const { isLoading, error, data } = useQuery({
     queryKey: ['user'],
     queryFn: getCurrentUser,
