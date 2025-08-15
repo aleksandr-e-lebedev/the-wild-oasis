@@ -6,6 +6,8 @@ import FormRow from '@/ui/FormRow';
 import Input from '@/ui/Input';
 import Button from '@/ui/Button';
 
+import { useSignup } from './useSignup';
+
 // Temp Mail - Disposable Temporary Email temp-mail.org
 
 // Email regex: /\S+@\S+\.\S+/
@@ -18,11 +20,10 @@ interface FormInputs {
 }
 
 export default function SignupForm() {
-  // Global Remote State Management
-  const isPending = false;
-  const signup = () => {};
+  // Global Remote State
+  const { isPending, signup } = useSignup();
 
-  // Local UI State Management
+  // Local UI State
   const { register, handleSubmit, reset, formState, getValues } =
     useForm<FormInputs>({
       mode: 'all', // Validation is triggered on both blur and change events.
@@ -33,7 +34,14 @@ export default function SignupForm() {
   const onSubmit: SubmitHandler<FormInputs> = (data) => {
     const { fullName, email, password } = data;
 
-    signup();
+    signup(
+      { fullName, email, password },
+      {
+        onSettled: () => {
+          reset();
+        },
+      },
+    );
   };
 
   return (

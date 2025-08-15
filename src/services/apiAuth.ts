@@ -1,5 +1,26 @@
 import supabase from './supabase';
 
+interface SignupArgs {
+  fullName: string;
+  email: string;
+  password: string;
+}
+
+export async function signup({ fullName, email, password }: SignupArgs) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: { fullName, avatar: '' } },
+  });
+
+  if (error) {
+    console.log(error);
+    throw new Error(error.message);
+  }
+
+  return data;
+}
+
 interface LoginArgs {
   email: string;
   password: string;
