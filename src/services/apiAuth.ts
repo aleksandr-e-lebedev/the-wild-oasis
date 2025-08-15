@@ -49,3 +49,12 @@ export async function getCurrentUser() {
 
   return user;
 }
+
+export async function logout() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    console.log(error);
+    throw new Error(error.message);
+  }
+}
