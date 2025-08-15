@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { useForm } from 'react-hook-form';
 import type { SubmitHandler } from 'react-hook-form';
 
@@ -7,6 +8,11 @@ import Input from '@/ui/Input';
 import FileInput from '@/ui/FileInput';
 import Button from '@/ui/Button';
 
+import type { UserMetadata } from '@/services/apiAuth';
+
+import { useUser } from './useUser';
+import { useUpdateUser } from './useUpdateUser';
+
 interface FormInputs {
   email: string;
   fullName: string;
@@ -14,15 +20,15 @@ interface FormInputs {
 }
 
 export default function UpdateUserDataForm() {
-  // Global Remote State Management
-  const email = 'demo@example.com';
-  const fullName = '%USER_NAME%';
+  // Global Remote State
+  const { user } = useUser();
+  const { email } = user!;
+  const { fullName } = user!.user_metadata as UserMetadata;
 
-  // Global Remote State Management
-  const isUpdating = false;
-  const updateUser = () => {};
+  // Global Remote State
+  const { isUpdating, updateUser } = useUpdateUser();
 
-  // Local UI State Management
+  // Local UI State
   const { register, handleSubmit, reset, formState } = useForm<FormInputs>({
     mode: 'all', // Validation is triggered on both blur and change events.
     defaultValues: { email, fullName },
@@ -33,7 +39,14 @@ export default function UpdateUserDataForm() {
   const onSubmit: SubmitHandler<FormInputs> = (data) => {
     const { fullName, avatar } = data;
 
-    updateUser();
+    updateUser(
+      { fullName, avatar: avatar?.item(0) },
+      {
+        onSuccess: () => {
+          reset({ avatar: null });
+        },
+      },
+    );
   };
 
   return (

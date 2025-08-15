@@ -6,17 +6,18 @@ import FormRow from '@/ui/FormRow';
 import Input from '@/ui/Input';
 import Button from '@/ui/Button';
 
+import { useUpdateUser } from './useUpdateUser';
+
 interface FormInputs {
   password: string;
   passwordConfirm: string;
 }
 
 export default function UpdatePasswordForm() {
-  // Global Remote State Management
-  const isUpdating = false;
-  const updateUser = () => {};
+  // Global Remote State
+  const { isUpdating, updateUser } = useUpdateUser();
 
-  // Local UI State Management
+  // Local UI State
   const { register, handleSubmit, reset, formState, getValues } =
     useForm<FormInputs>();
 
@@ -25,7 +26,14 @@ export default function UpdatePasswordForm() {
   const onSubmit: SubmitHandler<FormInputs> = (data) => {
     const { password } = data;
 
-    updateUser();
+    updateUser(
+      { password },
+      {
+        onSuccess: () => {
+          reset();
+        },
+      },
+    );
   };
 
   return (

@@ -1,4 +1,5 @@
-import supabase from './supabase';
+import type { UserAttributes } from '@supabase/supabase-js';
+import supabase, { SUPABASE_URL } from './supabase';
 
 interface SignupArgs {
   fullName: string;
@@ -78,4 +79,70 @@ export async function logout() {
     console.log(error);
     throw new Error(error.message);
   }
+}
+
+interface UpdateCurrentUserArgs {
+  fullName?: string;
+  password?: string;
+  avatar?: File | null;
+}
+
+export async function updateCurrentUser(args: UpdateCurrentUserArgs) {
+  const { fullName, password, avatar } = args;
+
+  // 1. Update fullName or password
+  let userAttributes: UserAttributes = {};
+
+  if (fullName) userAttributes = { data: { fullName } };
+  if (password) userAttributes = { password };
+
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.updateUser(userAttributes);
+
+  if (!user) {
+    throw new Error('User not found');
+  }
+
+  if (error) {
+    console.log(error);
+    throw new Error(error.message);
+  }
+
+  if (!avatar) {
+    return user;
+  }
+
+  // 2. Upload the avatar image
+  const fileName = `avatar-${user.id}-${String(Math.random())}`;
+  const avatarUrl = `${SUPABASE_URL}/storage/v1/object/public/avatars/${fileName}`;
+
+  const { error: storageError } = await supabase.storage
+    .from('avatars')
+    .upload(fileName, avatar);
+
+  if (storageError) {
+    console.log(storageError);
+    throw new Error(storageError.message);
+  }
+
+  // 3. Update avatar in the user
+  userAttributes = { data: { avatar: avatarUrl } };
+
+  const {
+    data: { user: updatedUser },
+    error: updateError,
+  } = await supabase.auth.updateUser(userAttributes);
+
+  if (!updatedUser) {
+    throw new Error('User not found');
+  }
+
+  if (updateError) {
+    console.log(updateError);
+    throw new Error(updateError.message);
+  }
+
+  return updatedUser;
 }
