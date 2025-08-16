@@ -14,6 +14,7 @@ import Modal from '@/ui/Modal';
 import ConfirmDelete from '@/ui/ConfirmDelete';
 
 import { useBooking } from './useBooking';
+import { useDeleteBooking } from './useDeleteBooking';
 import { useMoveBack } from '@/hooks/useMoveBack';
 
 const HeadingGroup = styled.div`
@@ -34,11 +35,9 @@ const statusToTagType: Record<Status, TagType> = {
 export default function BookingDetail() {
   // Global Remote State
   const { isLoading, booking } = useBooking();
-
   const isCheckingOut = false;
   const checkout = () => {};
-  const isDeleting = false;
-  const deleteBooking = () => {};
+  const { isDeleting, deleteBooking } = useDeleteBooking();
 
   // Global Navigation State
   const navigate = useNavigate();
@@ -98,7 +97,14 @@ export default function BookingDetail() {
               resourceName="booking"
               disabled={isDeleting}
               onConfirm={() => {
-                return;
+                deleteBooking(
+                  { bookingId: booking.id },
+                  {
+                    onSuccess: () => {
+                      void navigate('/bookings');
+                    },
+                  },
+                );
               }}
               // onCloseModal will be passed down to the component by Modal.Window
               // onCloseModal={() => {}}

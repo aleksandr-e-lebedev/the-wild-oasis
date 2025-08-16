@@ -18,6 +18,8 @@ import type { Booking } from '@/services/apiBookings';
 
 import { formatDistanceFromNow, formatCurrency } from '@/utils';
 
+import { useDeleteBooking } from './useDeleteBooking';
+
 const Cabin = styled.div`
   font-family: 'Sono';
   font-size: 1.6rem;
@@ -62,8 +64,7 @@ export default function BookingRow({ booking }: BookingRowProps) {
   // Global Remote State
   const isCheckingOut = false;
   const checkout = () => {};
-  const isDeleting = false;
-  const deleteBooking = () => {};
+  const { isDeleting, deleteBooking } = useDeleteBooking();
 
   // Global UI/Navigation State
   const navigate = useNavigate();
@@ -143,7 +144,7 @@ export default function BookingRow({ booking }: BookingRowProps) {
             resourceName="booking"
             disabled={isDeleting}
             onConfirm={() => {
-              return;
+              deleteBooking({ bookingId: booking.id });
             }}
             // onCloseModal will be passed down to the component by Modal.Window
             // onCloseModal={() => {}}
