@@ -69,3 +69,26 @@ export async function getBookings(options?: GetBookingsOptions) {
 
   return { bookings, count };
 }
+
+export type DetailedBooking = Merge<
+  Except<Tables<'bookings'>, 'cabinId' | 'guestId'>,
+  {
+    cabins: Tables<'cabins'>;
+    guests: Tables<'guests'>;
+  }
+>;
+
+export async function getBooking(id: number) {
+  const { data: booking, error } = await supabase
+    .from('bookings')
+    .select('*, cabins(*), guests(*)')
+    .eq('id', id)
+    .single();
+
+  if (error) {
+    console.error(error);
+    throw new Error('Booking not found');
+  }
+
+  return booking as DetailedBooking;
+}

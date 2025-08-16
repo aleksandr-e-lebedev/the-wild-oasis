@@ -13,6 +13,7 @@ import Button from '@/ui/Button';
 import Modal from '@/ui/Modal';
 import ConfirmDelete from '@/ui/ConfirmDelete';
 
+import { useBooking } from './useBooking';
 import { useMoveBack } from '@/hooks/useMoveBack';
 
 const HeadingGroup = styled.div`
@@ -32,8 +33,8 @@ const statusToTagType: Record<Status, TagType> = {
 
 export default function BookingDetail() {
   // Global Remote State
-  const isLoading = false;
-  const booking = { id: 123, status: 'unconfirmed' };
+  const { isLoading, booking } = useBooking();
+
   const isCheckingOut = false;
   const checkout = () => {};
   const isDeleting = false;
@@ -63,7 +64,7 @@ export default function BookingDetail() {
         <ButtonText onClick={moveBack}>&larr; Back</ButtonText>
       </Row>
 
-      <BookingDataBox />
+      <BookingDataBox booking={booking} />
 
       <ButtonGroup>
         {booking.status === 'unconfirmed' && (

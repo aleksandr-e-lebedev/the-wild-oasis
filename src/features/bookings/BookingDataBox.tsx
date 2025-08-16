@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { format, isToday } from 'date-fns';
 import {
   HiOutlineHomeModern,
   HiOutlineChatBubbleBottomCenterText,
@@ -6,8 +7,12 @@ import {
   HiOutlineCurrencyDollar,
 } from 'react-icons/hi2';
 
+import type { DetailedBooking } from '@/services/apiBookings';
+
 import DataItem from '@/ui/DataItem';
 import Flag from '@/ui/Flag';
+
+import { formatDistanceFromNow, formatCurrency } from '@/utils';
 
 const StyledBookingDataBox = styled.section`
   border: 1px solid var(--color-grey-100);
@@ -107,58 +112,80 @@ const Footer = styled.footer`
   color: var(--color-grey-500);
 `;
 
+export interface BookingDataBoxProps {
+  booking: DetailedBooking;
+}
+
 // A purely presentational component
-export default function BookingDataBox() {
+export default function BookingDataBox({ booking }: BookingDataBoxProps) {
   return (
     <StyledBookingDataBox>
       <Header>
         <div>
           <HiOutlineHomeModern />
           <p>
-            %5% nights in Cabin <span>%123%</span>
+            {booking.numNights} nights in Cabin{' '}
+            <span>{booking.cabins.name}</span>
           </p>
         </div>
 
-        <p>%Mon, Aug 04 2025 (23 hours ago)% &mdash; %Fri, Aug 08 2025%</p>
+        <p>
+          {format(new Date(booking.startDate), 'EEE, MMM dd yyyy')} (
+          {isToday(new Date(booking.startDate))
+            ? 'Today'
+            : formatDistanceFromNow(booking.startDate)}
+          ) &mdash; {format(new Date(booking.endDate), 'EEE, MMM dd yyyy')}
+        </p>
       </Header>
 
       <Section>
         <Guest>
-          {'%COUNTRY_FLAG%' && (
-            <Flag src="https://flagcdn.com/au.svg" alt="Flag of country" />
+          {booking.guests.countryFlag && (
+            <Flag src={booking.guests.countryFlag} alt="Flag of country" />
           )}
-          <p>%USER_NAME% {2 > 1 ? `+ ${String(2 - 1)} guests` : ''}</p>
+          <p>
+            {booking.guests.fullName}{' '}
+            {booking.numGuests > 1
+              ? `+ ${String(booking.numGuests - 1)} guests`
+              : ''}
+          </p>
           <span>&bull;</span>
-          <p>%GUEST_EMAIL%</p>
+          <p>{booking.guests.email}</p>
           <span>&bull;</span>
-          <p>National ID %12345%</p>
+          <p>National ID {booking.guests.nationalID}</p>
         </Guest>
 
-        {'%OBSERVATIONS%' && (
+        {booking.observations && (
           <DataItem
             icon={<HiOutlineChatBubbleBottomCenterText />}
             label="Observations"
           >
-            %I will arrive at 10pm%
+            {booking.observations}
           </DataItem>
         )}
 
         <DataItem icon={<HiOutlineCheckCircle />} label="Breakfast included?">
-          {'%HAS_BREAKFAST%' ? 'Yes' : 'No'}
+          {booking.hasBreakfast ? 'Yes' : 'No'}
         </DataItem>
 
-        <Price $isPaid={true}>
+        <Price $isPaid={booking.isPaid}>
           <DataItem icon={<HiOutlineCurrencyDollar />} label={`Total price`}>
-            %$420.00%
-            {'%HAS_BREAKFAST%' && ` (%$300.00% cabin + %$120.00% breakfast)`}
+            {formatCurrency(booking.totalPrice)}
+
+            {booking.hasBreakfast &&
+              ` (${formatCurrency(booking.cabinPrice)} cabin + ${formatCurrency(
+                booking.extrasPrice,
+              )} breakfast)`}
           </DataItem>
 
-          <p>{'%BOOKING_IS_PAID%' ? 'Paid' : 'Will pay at property'}</p>
+          <p>{booking.isPaid ? 'Paid' : 'Will pay at property'}</p>
         </Price>
       </Section>
 
       <Footer>
-        <p>Booked %Tue, Jul 29 2025, 1:08 PM%</p>
+        <p>
+          Booked {format(new Date(booking.created_at), 'EEE, MMM dd yyyy, p')}
+        </p>
       </Footer>
     </StyledBookingDataBox>
   );
