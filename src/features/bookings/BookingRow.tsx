@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router';
 import styled from 'styled-components';
+import { isToday, format } from 'date-fns';
 import {
   HiEye,
   HiArrowDownOnSquare,
@@ -12,6 +13,10 @@ import Tag from '@/ui/Tag';
 import Menus from '@/ui/Menus';
 import Modal from '@/ui/Modal';
 import ConfirmDelete from '@/ui/ConfirmDelete';
+
+import type { Booking } from '@/services/apiBookings';
+
+import { formatDistanceFromNow, formatCurrency } from '@/utils';
 
 const Cabin = styled.div`
   font-family: 'Sono';
@@ -49,13 +54,12 @@ const statusToTagType: Record<Status, TagType> = {
   'checked-out': 'silver',
 };
 
-export default function BookingRow() {
-  const booking = {
-    id: 123,
-    status: 'unconfirmed',
-  };
+export interface BookingRowProps {
+  booking: Booking;
+}
 
-  // Global Remote State Management
+export default function BookingRow({ booking }: BookingRowProps) {
+  // Global Remote State
   const isCheckingOut = false;
   const checkout = () => {};
   const isDeleting = false;
@@ -66,26 +70,36 @@ export default function BookingRow() {
 
   return (
     <Table.Row>
-      <Cabin>%001%</Cabin>
+      <Cabin>{booking.cabins.name}</Cabin>
 
       <Stacked>
-        <span>%GUEST_NAME%</span>
-        <span>%GUEST_EMAIL%</span>
+        <span>{booking.guests.fullName}</span>
+        <span>{booking.guests.email}</span>
       </Stacked>
 
       <Stacked>
-        <span>%Today% &rarr; %4% night stay</span>
-        <span>%Aug 04 2025% &mdash; %Aug 08 2025%</span>
+        <span>
+          {isToday(new Date(booking.startDate))
+            ? 'Today'
+            : formatDistanceFromNow(booking.startDate)}{' '}
+          &rarr; {booking.numNights} night stay
+        </span>
+        <span>
+          {format(new Date(booking.startDate), 'MMM dd yyyy')} &mdash;{' '}
+          {format(new Date(booking.endDate), 'MMM dd yyyy')}
+        </span>
       </Stacked>
 
-      <Tag $type={statusToTagType.unconfirmed}>%unconfirmed%</Tag>
+      <Tag $type={statusToTagType[booking.status]}>
+        {booking.status.replace('-', ' ')}
+      </Tag>
 
-      <Amount>%$420.00%</Amount>
+      <Amount>{formatCurrency(booking.totalPrice)}</Amount>
 
       <Modal>
         <Menus.Menu>
-          <Menus.Toggle id={'%123%'} />
-          <Menus.List id={'%123%'}>
+          <Menus.Toggle id={String(booking.id)} />
+          <Menus.List id={String(booking.id)}>
             <Menus.Button
               icon={<HiEye />}
               onClick={() => {

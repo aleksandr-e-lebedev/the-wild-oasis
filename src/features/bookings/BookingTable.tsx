@@ -5,11 +5,11 @@ import Table from '@/ui/Table';
 import BookingRow from './BookingRow';
 import Pagination from '@/ui/Pagination';
 
+import { useBookings } from './useBookings';
+
 export default function BookingTable() {
   // Global Remote State
-  const isLoading = false;
-  const bookings = [{ id: 123 }, { id: 234 }];
-  const count = 5;
+  const { isLoading, bookings = [], count } = useBookings();
 
   if (isLoading) {
     return <Spinner />;
