@@ -5,6 +5,9 @@ import Form from '@/ui/Form';
 import FormRow from '@/ui/FormRow';
 import Input from '@/ui/Input';
 
+import { useSettings } from './useSettings';
+import { useUpdateSettings } from './useUpdateSettings';
+
 interface FieldValues {
   minBookingLength: number;
   maxBookingLength: number;
@@ -13,21 +16,11 @@ interface FieldValues {
 }
 
 export default function UpdateSettingsForm() {
-  // Global Remote State Management
-  const isLoading = false;
-  const error = null;
-  const settings = {
-    minBookingLength: 3,
-    maxBookingLength: 90,
-    maxGuestsPerBooking: 8,
-    breakfastPrice: 15,
-  };
+  // Global Remote State
+  const { isLoading, settings } = useSettings();
+  const { isUpdating, updateSettings } = useUpdateSettings();
 
-  // Global Remote State Management
-  const isUpdating = false;
-  const updateSettings = () => {};
-
-  // Local UI State Management
+  // Local UI State
   const { register, formState, getValues } = useForm<FieldValues>({
     // mode: 'onBlur',
     // https://react-hook-form.com/docs/useform
@@ -45,7 +38,7 @@ export default function UpdateSettingsForm() {
 
     if (fieldErrors[fieldName]) return;
 
-    updateSettings();
+    updateSettings({ [fieldName]: fieldValue });
   }
 
   if (isLoading) return <Spinner />;
