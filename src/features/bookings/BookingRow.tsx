@@ -18,6 +18,7 @@ import type { Booking } from '@/services/apiBookings';
 
 import { formatDistanceFromNow, formatCurrency } from '@/utils';
 
+import { useCheckout } from '../check-in-out/useCheckout';
 import { useDeleteBooking } from './useDeleteBooking';
 
 const Cabin = styled.div`
@@ -62,8 +63,7 @@ export interface BookingRowProps {
 
 export default function BookingRow({ booking }: BookingRowProps) {
   // Global Remote State
-  const isCheckingOut = false;
-  const checkout = () => {};
+  const { isCheckingOut, checkout } = useCheckout();
   const { isDeleting, deleteBooking } = useDeleteBooking();
 
   // Global UI/Navigation State
@@ -125,7 +125,7 @@ export default function BookingRow({ booking }: BookingRowProps) {
               <Menus.Button
                 icon={<HiArrowUpOnSquare />}
                 onClick={() => {
-                  return;
+                  checkout({ bookingId: booking.id });
                 }}
                 disabled={isCheckingOut}
               >

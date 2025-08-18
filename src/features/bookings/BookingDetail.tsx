@@ -14,6 +14,7 @@ import Modal from '@/ui/Modal';
 import ConfirmDelete from '@/ui/ConfirmDelete';
 
 import { useBooking } from './useBooking';
+import { useCheckout } from '../check-in-out/useCheckout';
 import { useDeleteBooking } from './useDeleteBooking';
 import { useMoveBack } from '@/hooks/useMoveBack';
 
@@ -35,8 +36,7 @@ const statusToTagType: Record<Status, TagType> = {
 export default function BookingDetail() {
   // Global Remote State
   const { isLoading, booking } = useBooking();
-  const isCheckingOut = false;
-  const checkout = () => {};
+  const { isCheckingOut, checkout } = useCheckout();
   const { isDeleting, deleteBooking } = useDeleteBooking();
 
   // Global Navigation State
@@ -79,7 +79,7 @@ export default function BookingDetail() {
         {booking.status === 'checked-in' && (
           <Button
             onClick={() => {
-              return;
+              checkout({ bookingId: booking.id });
             }}
             disabled={isCheckingOut}
           >

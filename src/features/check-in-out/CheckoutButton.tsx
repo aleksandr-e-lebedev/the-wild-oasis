@@ -1,4 +1,5 @@
 import Button from '@/ui/Button';
+import { useCheckout } from './useCheckout';
 
 export interface CheckoutButtonProps {
   bookingId: number;
@@ -6,17 +7,14 @@ export interface CheckoutButtonProps {
 
 export default function CheckoutButton({ bookingId }: CheckoutButtonProps) {
   // Global Remote State
-  const isCheckingOut = false;
-  const checkout = () => {
-    return;
-  };
+  const { isCheckingOut, checkout } = useCheckout();
 
   return (
     <Button
       $size="small"
       $variation="primary"
       onClick={() => {
-        return;
+        checkout({ bookingId });
       }}
       disabled={isCheckingOut}
     >
