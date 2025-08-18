@@ -93,6 +93,27 @@ export async function getBooking(id: number) {
   return booking as DetailedBooking;
 }
 
+interface UpdateBookingArgs {
+  id: number;
+  values: Partial<DetailedBooking>;
+}
+
+export async function updateBooking({ id, values }: UpdateBookingArgs) {
+  const { data: booking, error } = await supabase
+    .from('bookings')
+    .update(values)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error(error);
+    throw new Error('Booking could not be updated');
+  }
+
+  return booking;
+}
+
 export async function deleteBooking(id: number) {
   // REMEMBER RLS POLICIES
   const { data, error } = await supabase.from('bookings').delete().eq('id', id);

@@ -12,7 +12,12 @@ import Button from '@/ui/Button';
 
 import BookingDataBox from '../bookings/BookingDataBox';
 
+import { useBooking } from '../bookings/useBooking';
+import { useSettings } from '../settings/useSettings';
+import { useCheckin } from './useCheckin';
 import { useMoveBack } from '@/hooks/useMoveBack';
+
+import { formatCurrency } from '@/utils';
 
 const Box = styled.div`
   padding: 2.4rem 4rem;
@@ -25,27 +30,25 @@ const Box = styled.div`
 
 export default function CheckinBooking() {
   // Global Remote State
-  const isLoading = false;
-  const error = null;
-  const booking = {
-    id: 123,
-    isPaid: true,
-    numNights: 4,
-    numGuests: 2,
-    hasBreakfast: true,
-    guests: { fullName: '%USER_NAME%' },
-  };
-
-  // Global Remote State
-  const isLoadingSettings = false;
-  const settings = { breakfastPrice: 120.0 };
-
-  // Global Remote State
-  const isCheckingIn = false;
-  const checkin = () => {};
+  const { isLoading, booking } = useBooking();
+  const { isLoading: isLoadingSettings, settings } = useSettings();
+  const { isCheckingIn, checkin } = useCheckin();
 
   function handleCheckin() {
-    checkin();
+    if (!paymentConfirmed || !booking?.id) return;
+
+    if (breakfastAdded) {
+      checkin({
+        bookingId: booking.id,
+        breakfast: {
+          hasBreakfast: true,
+          extrasPrice: optionalBreakfastPrice,
+          totalPrice: booking.totalPrice + optionalBreakfastPrice,
+        },
+      });
+    } else {
+      checkin({ bookingId: booking.id });
+    }
   }
 
   // Global UI/Navigation State
@@ -79,7 +82,7 @@ export default function CheckinBooking() {
         <ButtonText onClick={moveBack}>&larr; Back</ButtonText>
       </Row>
 
-      <BookingDataBox />
+      <BookingDataBox booking={booking} />
 
       {!booking.hasBreakfast && (
         <Box>
@@ -91,7 +94,7 @@ export default function CheckinBooking() {
               setPaymentConfirmed(false);
             }}
           >
-            Want to add breakfast for {optionalBreakfastPrice}?
+            Want to add breakfast for {formatCurrency(optionalBreakfastPrice)}?
           </Checkbox>
         </Box>
       )}
@@ -105,8 +108,14 @@ export default function CheckinBooking() {
           }}
           disabled={paymentConfirmed || isCheckingIn}
         >
-          I confirm that {booking.guests.fullName} has paid the total amount of
-          "%420.00%"
+          I confirm that {booking.guests.fullName} has paid the total amount of{' '}
+          {!breakfastAdded
+            ? formatCurrency(booking.totalPrice)
+            : `${formatCurrency(
+                booking.totalPrice + optionalBreakfastPrice,
+              )} (${formatCurrency(booking.totalPrice)} + ${formatCurrency(
+                optionalBreakfastPrice,
+              )})`}
         </Checkbox>
       </Box>
 
