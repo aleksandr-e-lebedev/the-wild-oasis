@@ -6,25 +6,21 @@ import Menus from '@/ui/Menus';
 import Table from '@/ui/Table';
 import CabinRow from './CabinRow';
 
-export default function CabinTable() {
-  // Global Remote State Management
-  const isLoading = false;
-  const error = null;
-  const cabins = [
-    {
-      created_at: '2025-07-26 11:45:26.740197+00',
-      description: 'Small luxury cabin in the woods',
-      discount: 50,
-      id: 1,
-      image:
-        'https://ckednxuyojebzwhwvxyn.supabase.co/storage/v1/object/public/cabin-images//cabin-001.jpg',
-      maxCapacity: 2,
-      name: '001',
-      regularPrice: 250,
-    },
-  ];
+import type { Cabin } from '@/services/apiCabins';
 
-  // Global Navigation State Management
+import type {
+  DiscountFilterValue,
+  SortByField,
+  SortByDirection,
+} from './CabinTableOperations';
+
+import { useCabins } from './useCabins';
+
+export default function CabinTable() {
+  // Global Remote State
+  const { isLoading, cabins = [] } = useCabins();
+
+  // Global Navigation State
   const [searchParams] = useSearchParams();
 
   if (isLoading) {
@@ -35,7 +31,35 @@ export default function CabinTable() {
     return <Empty resourceName="cabins" />;
   }
 
-  const sortedCabins = cabins;
+  // 1) FILTER
+  const filterValue: DiscountFilterValue =
+    (searchParams.get('discount') as DiscountFilterValue | null) ?? 'all';
+
+  let filteredCabins: Cabin[] = cabins;
+
+  if (filterValue === 'all') {
+    filteredCabins = cabins;
+  }
+
+  if (filterValue === 'no-discount') {
+    filteredCabins = cabins.filter((cabin) => cabin.discount === 0);
+  }
+
+  if (filterValue === 'with-discount') {
+    filteredCabins = cabins.filter((cabin) => cabin.discount > 0);
+  }
+
+  // 2) SORT
+  const sortBy = searchParams.get('sortBy') ?? 'name-asc';
+  const [field, direction] = sortBy.split('-') as [
+    SortByField,
+    SortByDirection,
+  ];
+  const modifier = direction === 'asc' ? 1 : -1;
+  const sortedCabins = filteredCabins.sort(
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion, @typescript-eslint/no-unnecessary-type-assertion
+    (a, b) => (a[field]! - b[field]!) * modifier,
+  );
 
   return (
     <Menus>

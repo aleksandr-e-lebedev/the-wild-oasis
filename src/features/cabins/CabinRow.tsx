@@ -7,6 +7,10 @@ import Modal from '@/ui/Modal';
 import ConfirmDelete from '@/ui/ConfirmDelete';
 import UpdateCabinForm from './UpdateCabinForm';
 
+import type { Cabin } from '@/services/apiCabins';
+
+import { formatCurrency } from '@/utils';
+
 const Img = styled.img`
   display: block;
   width: 6.4rem;
@@ -37,7 +41,7 @@ const Discount = styled.div`
 `;
 
 export interface CabinRowProps {
-  cabin: Record<string, unknown>;
+  cabin: Cabin;
 }
 
 export default function CabinRow({ cabin }: CabinRowProps) {
@@ -62,9 +66,9 @@ export default function CabinRow({ cabin }: CabinRowProps) {
       <Img src={cabin.image} />
       <Cabin>{cabin.name}</Cabin>
       <div>Fits up to {cabin.maxCapacity} guests</div>
-      <Price>{cabin.regularPrice}</Price>
+      <Price>{formatCurrency(cabin.regularPrice)}</Price>
       {cabin.discount ? (
-        <Discount>{cabin.discount}</Discount>
+        <Discount>{formatCurrency(cabin.discount)}</Discount>
       ) : (
         <span>&mdash;</span>
       )}
