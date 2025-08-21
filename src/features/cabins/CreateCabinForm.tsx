@@ -8,6 +8,8 @@ import Button from '@/ui/Button';
 import FileInput from '@/ui/FileInput';
 import Textarea from '@/ui/Textarea';
 
+import { useCreateCabin } from './useCreateCabin';
+
 interface FormInputs {
   name: string;
   maxCapacity: number;
@@ -25,16 +27,22 @@ export interface CreateCabinFormProps {
 export default function CreateCabinForm(props: CreateCabinFormProps) {
   const { isModalForm, onCloseModal } = props;
 
-  // Global Remote State Management
-  const isCreating = false;
+  // Global Remote State
+  const { createCabin, isCreating } = useCreateCabin({
+    onSuccess: () => {
+      reset();
+      onCloseModal?.();
+    },
+  });
 
-  // Local UI State Management
+  // Local UI State
   const { register, handleSubmit, reset, getValues, formState } =
     useForm<FormInputs>();
   const { errors } = formState;
 
-  const onSubmit: SubmitHandler<FormInputs> = (_data) => {
-    return;
+  const onSubmit: SubmitHandler<FormInputs> = (data) => {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    createCabin({ ...data, image: data.image.item(0)! });
   };
 
   // The function is not needed. It is left as an example.
