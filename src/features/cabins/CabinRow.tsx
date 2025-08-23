@@ -8,6 +8,7 @@ import ConfirmDelete from '@/ui/ConfirmDelete';
 import UpdateCabinForm from './UpdateCabinForm';
 
 import type { Cabin } from '@/services/apiCabins';
+import { useDuplicateCabin } from './useDuplicateCabin';
 
 import { formatCurrency } from '@/utils';
 
@@ -46,11 +47,17 @@ export interface CabinRowProps {
 
 export default function CabinRow({ cabin }: CabinRowProps) {
   // Global Remote State
-  const isDuplicating = false;
-  const duplicateCabin = () => {};
+  const { duplicateCabin, isDuplicating } = useDuplicateCabin();
 
   function handleDuplicate() {
-    duplicateCabin();
+    duplicateCabin({
+      name: `Copy of ${cabin.name}`,
+      maxCapacity: cabin.maxCapacity,
+      regularPrice: cabin.regularPrice,
+      discount: cabin.discount,
+      description: cabin.description,
+      image: cabin.image,
+    });
   }
 
   // Global Remote State

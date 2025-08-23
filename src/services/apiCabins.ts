@@ -59,6 +59,30 @@ export async function createCabin(cabinToCreate: CabinToCreate) {
   return tableData;
 }
 
+interface CabinToDuplicate {
+  name: string;
+  maxCapacity: number;
+  regularPrice: number;
+  discount: number;
+  description: string;
+  image: string; // path of existing image
+}
+
+export async function duplicateCabin(cabinToDuplicate: CabinToDuplicate) {
+  const { data: tableData, error: tableError } = await supabase
+    .from('cabins')
+    .insert([cabinToDuplicate])
+    .select()
+    .single();
+
+  if (tableError) {
+    console.error(tableError);
+    throw new Error('Cabin could not be duplicated');
+  }
+
+  return tableData;
+}
+
 export type Cabin = Tables<'cabins'>;
 
 export async function getCabins() {
