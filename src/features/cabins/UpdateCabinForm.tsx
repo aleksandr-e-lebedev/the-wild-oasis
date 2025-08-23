@@ -8,6 +8,9 @@ import Button from '@/ui/Button';
 import FileInput from '@/ui/FileInput';
 import Textarea from '@/ui/Textarea';
 
+import type { Cabin } from '@/services/apiCabins';
+import { useUpdateCabin } from './useUpdateCabin';
+
 interface FormInputs {
   name: string;
   maxCapacity: number;
@@ -19,7 +22,7 @@ interface FormInputs {
 
 export interface UpdateCabinFormProps {
   isModalForm?: boolean;
-  cabinToUpdate: Record<string, unknown>;
+  cabinToUpdate: Cabin;
   onCloseModal?: () => void;
 }
 
@@ -27,17 +30,31 @@ export default function UpdateCabinForm(props: UpdateCabinFormProps) {
   const { isModalForm, cabinToUpdate, onCloseModal } = props;
 
   // Global Remote State
-  const isUpdating = false;
+  const { updateCabin, isUpdating } = useUpdateCabin({
+    onSuccess: () => {
+      reset();
+      onCloseModal?.();
+    },
+  });
 
-  // Local UI State Management
+  // Local UI State
   const { register, handleSubmit, reset, getValues, formState } =
     useForm<FormInputs>({
       defaultValues: cabinToUpdate,
     });
   const { errors } = formState;
 
-  const onSubmit: SubmitHandler<FormInputs> = (_data) => {
-    return;
+  const onSubmit: SubmitHandler<FormInputs> = (data) => {
+    const image =
+      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      data.image instanceof FileList ? data.image.item(0)! : data.image;
+
+    updateCabin({
+      id: cabinToUpdate.id,
+      created_at: cabinToUpdate.created_at,
+      ...data,
+      image,
+    });
   };
 
   // The function is not needed. It is left as an example.
