@@ -7,18 +7,40 @@ import {
 
 import Stat from './Stat';
 
-export default function Stats() {
+import type {
+  BookingAfterDate,
+  ConfirmedStayAfterDate,
+} from '@/services/apiBookings';
+
+import { formatCurrency } from '@/utils';
+
+export interface StatsProps {
+  bookings: BookingAfterDate[];
+  confirmedStays: ConfirmedStayAfterDate[];
+  numDays: number;
+  cabinCount: number;
+}
+
+export default function Stats(props: StatsProps) {
+  const { bookings, confirmedStays, numDays, cabinCount } = props;
+
   // 1. Bookings
-  const numBookings = 876;
+  const numBookings = bookings.length;
 
   // 2. Sales
-  const sales = '$1,090,360.00';
+  const sales = bookings.reduce((acc, booking) => acc + booking.totalPrice, 0);
 
   // 3. Check ins
-  const checkins = 6;
+  const checkins = confirmedStays.length;
 
   // 4. Occupancy rate
-  const occupationToDisplay = '48%';
+  const numCheckedInNights = confirmedStays.reduce(
+    (acc, stay) => acc + stay.numNights,
+    0,
+  );
+  const allAvailableNights = numDays * cabinCount;
+  const occupation = numCheckedInNights / allAvailableNights;
+  const occupationToDisplay = String(Math.round(occupation * 100)) + '%';
 
   return (
     <>
@@ -30,7 +52,7 @@ export default function Stats() {
       />
       <Stat
         title="Sales"
-        value={sales}
+        value={formatCurrency(sales)}
         color="green"
         icon={<HiOutlineBanknotes />}
       />

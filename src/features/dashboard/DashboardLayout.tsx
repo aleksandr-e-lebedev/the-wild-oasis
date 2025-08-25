@@ -8,6 +8,10 @@ import TodayActivity from '../check-in-out/TodayActivity';
 import DurationChart from './DurationChart';
 import SalesChart from './SalesChart';
 
+import { useRecentBookings } from './useRecentBookings';
+import { useRecentStays } from './useRecentStays';
+import { useCabins } from '../cabins/useCabins';
+
 const StyledDashboardLayout = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
@@ -17,18 +21,17 @@ const StyledDashboardLayout = styled.div`
 
 export default function DashboardLayout() {
   // Global Remote State
-  const isLoadingBookings = false;
-  const bookings = [];
+  const { isLoading: isLoadingBookings, bookings } = useRecentBookings();
 
   // Global Remote State
-  const isLoadingStays = false;
-  const confirmedStays = [];
-  const numDays = 0;
+  const {
+    isLoading: isLoadingStays,
+    confirmedStays,
+    numDays,
+  } = useRecentStays();
 
   // Global Remote State
-  const isLoadingCabins = false;
-  const error = null;
-  const cabins = [];
+  const { isLoading: isLoadingCabins, cabins } = useCabins();
 
   if (isLoadingBookings || isLoadingStays || isLoadingCabins) {
     return <Spinner />;
@@ -48,7 +51,12 @@ export default function DashboardLayout() {
 
   return (
     <StyledDashboardLayout>
-      <Stats />
+      <Stats
+        bookings={bookings}
+        confirmedStays={confirmedStays}
+        numDays={numDays}
+        cabinCount={cabins.length}
+      />
       <TodayActivity />
       <DurationChart />
       <SalesChart />

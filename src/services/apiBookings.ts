@@ -4,6 +4,7 @@ import supabase from './supabase';
 import type { Tables } from './supabase-overrided.types';
 
 import { PAGE_SIZE } from '@/config';
+import { getToday } from '@/utils';
 
 export type Booking = Merge<
   Except<Tables<'bookings'>, 'cabinId' | 'guestId'>,
@@ -91,6 +92,62 @@ export async function getBooking(id: number) {
   }
 
   return booking as DetailedBooking;
+}
+
+export interface BookingAfterDate {
+  created_at: string;
+  totalPrice: number;
+  extrasPrice: number;
+}
+
+// Returns all BOOKINGS that are were created after the given date.
+// Useful to get bookings created in the last 30 days, for example.
+// date: ISOString
+export async function getBookingsAfterDate(date: string) {
+  const { data: bookings, error } = await supabase
+    .from('bookings')
+    .select('created_at, totalPrice, extrasPrice')
+    .gte('created_at', date)
+    .lte('created_at', getToday({ end: true }));
+
+  if (error) {
+    console.error(error);
+    throw new Error('Bookings could not get loaded');
+  }
+
+  return bookings;
+}
+
+type StayAfterDate = Merge<
+  Tables<'bookings'>,
+  {
+    guests: { fullName: string };
+  }
+>;
+
+export type ConfirmedStayAfterDate = Merge<
+  StayAfterDate,
+  {
+    status: 'checked-in' | 'checked-out';
+  }
+>;
+
+// Returns all STAYS that are were created after the given date.
+// date: ISOString
+export async function getStaysAfterDate(date: string) {
+  const { data: stays, error } = await supabase
+    .from('bookings')
+    .select('*, guests(fullName)')
+    .gte('startDate', date)
+    .lte('startDate', getToday())
+    .overrideTypes<StayAfterDate[], { merge: false }>();
+
+  if (error) {
+    console.error(error);
+    throw new Error('Bookings could not get loaded');
+  }
+
+  return stays;
 }
 
 interface UpdateBookingArgs {
