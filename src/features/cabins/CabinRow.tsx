@@ -8,7 +8,9 @@ import ConfirmDelete from '@/ui/ConfirmDelete';
 import UpdateCabinForm from './UpdateCabinForm';
 
 import type { Cabin } from '@/services/apiCabins';
+
 import { useDuplicateCabin } from './useDuplicateCabin';
+import { useDeleteCabin } from './useDeleteCabin';
 
 import { formatCurrency } from '@/utils';
 
@@ -61,11 +63,10 @@ export default function CabinRow({ cabin }: CabinRowProps) {
   }
 
   // Global Remote State
-  const isDeleting = false;
-  const deleteCabin = () => {};
+  const { deleteCabin, isDeleting } = useDeleteCabin();
 
   function handleDelete() {
-    deleteCabin();
+    deleteCabin({ cabinId: cabin.id });
   }
 
   return (
