@@ -1,4 +1,5 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect } from 'react';
+import { useLocalStorageState } from '@/hooks';
 
 interface ThemeState {
   modeIsDark: boolean;
@@ -13,7 +14,25 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [modeIsDark, setModeIsDark] = useState(false);
+  // Initial Values of Dark Mode Depends On System Settings
+  // https://stackoverflow.com/questions/56393880/how-do-i-detect-dark-mode-using-javascript
+  const [modeIsDark, setModeIsDark] = useLocalStorageState(
+    'modeIsDark',
+    window.matchMedia('(prefers-color-scheme: dark)').matches,
+  );
+
+  // Sync with External System (DOM-Tree)
+  useEffect(() => {
+    const htmlElement = document.documentElement;
+
+    if (modeIsDark) {
+      htmlElement.classList.remove('light-mode');
+      htmlElement.classList.add('dark-mode');
+    } else {
+      htmlElement.classList.remove('dark-mode');
+      htmlElement.classList.add('light-mode');
+    }
+  }, [modeIsDark]);
 
   function toggleMode() {
     setModeIsDark(!modeIsDark);

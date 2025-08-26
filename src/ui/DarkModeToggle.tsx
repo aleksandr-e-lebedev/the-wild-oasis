@@ -4,7 +4,7 @@ import ButtonIcon from './ButtonIcon';
 import { useTheme } from '@/contexts/ThemeContext';
 
 export default function DarkModeToggle() {
-  // Global UI State Management
+  // Global UI State
   const { modeIsDark, toggleMode } = useTheme();
 
   return (

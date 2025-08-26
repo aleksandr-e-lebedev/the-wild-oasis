@@ -15,7 +15,7 @@ const Img = styled.img`
 `;
 
 export default function Logo() {
-  // Global UI State Management
+  // Global UI State
   const { modeIsDark } = useTheme();
 
   return (
