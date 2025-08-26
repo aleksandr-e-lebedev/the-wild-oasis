@@ -58,7 +58,7 @@ export default function DashboardLayout() {
         cabinCount={cabins.length}
       />
       <TodayActivity />
-      <DurationChart />
+      <DurationChart confirmedStays={confirmedStays} />
       <SalesChart />
     </StyledDashboardLayout>
   );

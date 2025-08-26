@@ -9,7 +9,7 @@ import {
 } from 'recharts';
 
 import Heading from '@/ui/Heading';
-
+import type { ConfirmedStayAfterDate } from '@/services/apiBookings';
 import { useTheme } from '@/contexts/ThemeContext';
 
 const ChartBox = styled.div`
@@ -124,11 +124,45 @@ const startDataDark: StartData = [
   },
 ];
 
-export default function DurationChart() {
+function prepareData(startData: StartData, stays: ConfirmedStayAfterDate[]) {
+  // A bit ugly code, but sometimes this is what it takes when working with real data 😅
+
+  function incStartDataValue(
+    startData: StartData,
+    duration: StartDataItem['duration'],
+  ) {
+    return startData.map((item) =>
+      item.duration === duration ? { ...item, value: item.value + 1 } : item,
+    );
+  }
+
+  const data = stays
+    .reduce((acc, stay) => {
+      const num = stay.numNights;
+      if (num === 1) return incStartDataValue(acc, '1 night');
+      if (num === 2) return incStartDataValue(acc, '2 nights');
+      if (num === 3) return incStartDataValue(acc, '3 nights');
+      if ([4, 5].includes(num)) return incStartDataValue(acc, '4-5 nights');
+      if ([6, 7].includes(num)) return incStartDataValue(acc, '6-7 nights');
+      if (num >= 8 && num <= 14) return incStartDataValue(acc, '8-14 nights');
+      if (num >= 15 && num <= 21) return incStartDataValue(acc, '15-21 nights');
+      if (num >= 21) return incStartDataValue(acc, '21+ nights');
+      return acc;
+    }, startData)
+    .filter((item) => item.value > 0);
+
+  return data;
+}
+
+export interface DurationChartProps {
+  confirmedStays: ConfirmedStayAfterDate[];
+}
+
+export default function DurationChart({ confirmedStays }: DurationChartProps) {
   const { modeIsDark } = useTheme();
 
   const startData = modeIsDark ? startDataDark : startDataLight;
-  const data = startData;
+  const data = prepareData(startData, confirmedStays);
 
   return (
     <ChartBox>
