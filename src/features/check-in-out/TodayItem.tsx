@@ -6,6 +6,8 @@ import Flag from '@/ui/Flag';
 import Button from '@/ui/Button';
 import CheckoutButton from './CheckoutButton';
 
+import type { Activity } from '@/services/apiBookings';
+
 const StyledTodayItem = styled.li`
   padding: 0.8rem 0;
   border-bottom: 1px solid var(--color-grey-100);
@@ -26,15 +28,12 @@ const Guest = styled.div`
   font-weight: 500;
 `;
 
-export default function TodayItem() {
-  const id = 123;
-  const status = 'unconfirmed';
-  const guests = {
-    fullName: '%GUEST_NAME%',
-    nationality: '%NATIONALITY%',
-    countryFlag: 'https://flagcdn.com/au.svg',
-  };
-  const numNights = 5;
+export interface TodayItemProps {
+  activity: Activity;
+}
+
+export default function TodayItem({ activity }: TodayItemProps) {
+  const { id, status, guests, numNights } = activity;
 
   return (
     <StyledTodayItem>

@@ -6,6 +6,8 @@ import Row from '@/ui/Row';
 import Heading from '@/ui/Heading';
 import TodayItem from './TodayItem';
 
+import { useTodayActivity } from './useTodayActivity';
+
 const StyledToday = styled.div`
   grid-column: 1 / span 2;
 
@@ -45,9 +47,7 @@ const NoActivity = styled.p`
 
 export default function TodayActivity() {
   // Global Remote State
-  const isLoading = false;
-  const error = null;
-  const activities = [{ id: 123 }, { id: 456 }];
+  const { isLoading, activities } = useTodayActivity();
 
   return (
     <StyledToday>
@@ -62,7 +62,7 @@ export default function TodayActivity() {
       ) : (
         <TodayList>
           {activities.map((activity) => (
-            <TodayItem key={activity.id} />
+            <TodayItem key={activity.id} activity={activity} />
           ))}
         </TodayList>
       )}
