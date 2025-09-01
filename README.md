@@ -1,69 +1,70 @@
-# React + TypeScript + Vite
+# The Wild Oasis
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Версия 1.0.0
 
-Currently, two official plugins are available:
+## Описание
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Данный проект реализован в рамках учебного курса [The Ultimate React Course 2025: React, Next.js, Redux & More](https://www.udemy.com/course/the-ultimate-react-course/) на платформе [Udemy](https://www.udemy.com/) с целью расширения и углубления знаний при работе с [React](https://react.dev/) для создания современных веб-приложений.
 
-## Expanding the ESLint configuration
+Wild Oasis — это небольшой бутик-отель с 8 роскошными деревянными домиками.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Проект представляет собой специально разработанное приложение, используемое внутри отеля, для управления всеми аспектами отеля: бронированием, домиками и гостями.
 
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Используемые технологии
 
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
+HTML, CSS, JavaScript (ES6+), TypeScript, React, React Router, React Query, React Hook Form, Supabase, Styled Components, Git, Vite
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Используемые API
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Приложение выполняет запросы к [Supabase API](https://supabase.com/).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Функциональные возможности
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. Аутентификация
+   - Пользователи приложения — сотрудники отеля. Для выполнения задач им необходимо войти в приложение.
+   - Новые пользователи могут быть зарегистрированы только внутри приложений (чтобы гарантировать, что учетные записи получат только настоящие сотрудники отеля).
+   - Пользователи имеют возможность загружать аватар, а также менять свое имя и пароль.
+
+2. Домики
+   - Все домики представлены в табличном виде, показывающем фотографию домика, его название, вместимость, цену и текущую скидку.
+   - Пользователи имеют возможность обновлять или удалять домики, а также создавать новые домики (включая загрузку фотографий).
+
+3. Бронирования
+   - Все бронирования представлены в табличном виде, показывающем даты прибытия и отправления, статус и сумму оплаты, а также данные о домике и гостях.
+   - Статус бронирования может быть «неподтверждён» (домик забронирован, но ещё не заселён), «зарегистрирован» или «выписан». Таблица может быть отфильтрована по этому важному статусу.
+   - Другие данные о бронировании включают: количество гостей, количество ночей, комментарии гостей, забронировали ли они завтрак, стоимость завтрака.
+
+4. Регистрация заезда / Освобождение домика
+   - Пользователи имеют возможность удалять, регистрировать или снимать бронирование (на данный момент редактирование не требуется).
+   - Бронирование может быть ещё не оплачено к моменту прибытия гостя. Поэтому при регистрации заезда пользователям необходимо принять оплату (вне приложения), а затем подтвердить её получение (внутри приложения).
+   - При регистрации заезда гость имеет возможность добавить завтрак на весь срок проживания, если он еще этого не сделал.
+
+5. Гости
+   - Данные гостя содержат: полное имя, адрес электронной почты, национальный идентификатор, гражданство и флаг страны для легкой идентификации.
+
+6. Интерактивная аналитическая панель
+   - Начальный экран приложения представляет собой интерактивную аналитическую панель для отображения важной информации за последние 7, 30 или 90 дней:
+     - Список гостей, заселяющихся и освобождающих домики в текущий день. Пользователи имеют возможность выполнять эти задачи здесь.
+     - Статистика последних бронирований, продаж, заездов и заполняемости.
+     - Диаграмма, показывающая все ежедневные продажи отеля, включая «общие» продажи и продажи «дополнительных услуг» (на данный момент только завтрак).
+     - Диаграмма, показывающая статистику продолжительности пребывания, поскольку это важный показатель для отеля.
+
+7. Настройки приложения
+   - Пользователи имеют возможность задать несколько настроек для всего приложения: стоимость завтрака, минимальное и максимальное количество ночей для бронирования, максимальное количество гостей для бронирования.
+
+8. Дополнительно
+   - Приложение имеет темный режим (темную тему).
+
+## Как развернуть проект
+
+1. Клонируйте репозиторий:
+
+   `git clone https://github.com/aleksandr-e-lebedev/the-wild-oasis.git`
+
+2. Для установки необходимых пакетов выполните:
+
+   `npm install`
+
+3. Запуск:
+   - открыть проект в режиме development: `npm run dev`;
+   - собрать проект для production: `npm run build`.

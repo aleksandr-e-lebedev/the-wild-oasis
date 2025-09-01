@@ -1,35 +1,130 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router';
+import { Toaster } from 'react-hot-toast';
 
-function App() {
-  const [count, setCount] = useState(0)
+import { ThemeProvider } from './contexts/ThemeContext';
 
+import ProtectedRoute from './ui/ProtectedRoute';
+import AppLayout from './ui/AppLayout';
+
+import ErrorPage from './pages/ErrorPage';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import Bookings from './pages/Bookings';
+import Booking from './pages/Booking';
+import Checkin from './pages/Checkin';
+import Cabins from './pages/Cabins';
+import Users from './pages/Users';
+import Settings from './pages/Settings';
+import Account from './pages/Account';
+
+import GlobalStyles from './styles/GlobalStyles';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 0,
+    },
+  },
+});
+
+const router = createBrowserRouter([
+  {
+    errorElement: <ErrorPage />,
+    children: [
+      {
+        path: '/login',
+        Component: Login,
+      },
+      {
+        path: '/',
+        element: (
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        ),
+        children: [
+          {
+            index: true,
+            element: <Navigate replace to="/dashboard" />,
+          },
+          {
+            path: '/dashboard',
+            Component: Dashboard,
+          },
+          {
+            path: '/bookings',
+            Component: Bookings,
+          },
+          {
+            path: '/bookings/:bookingId',
+            Component: Booking,
+          },
+          {
+            path: '/checkin/:bookingId',
+            Component: Checkin,
+          },
+          {
+            path: '/cabins',
+            Component: Cabins,
+          },
+          {
+            path: '/users',
+            Component: Users,
+          },
+          {
+            path: '/settings',
+            Component: Settings,
+          },
+          {
+            path: '/account',
+            Component: Account,
+          },
+        ],
+      },
+    ],
+  },
+]);
+
+export default function App() {
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+      {/* Global Remote State */}
+      <QueryClientProvider client={queryClient}>
+        <ReactQueryDevtools initialIsOpen={false} />
 
-export default App
+        {/* CSS Variables and CSS Reset */}
+        <GlobalStyles />
+
+        {/* Light Mode and Dark Mode With CSS Variables */}
+        <ThemeProvider>
+          {/* Global UI/Navigation State */}
+          <RouterProvider router={router} />
+
+          {/* React Notifications */}
+          <Toaster
+            position="top-center"
+            gutter={12}
+            containerStyle={{ margin: '8px' }}
+            toastOptions={{
+              success: {
+                duration: 3_000,
+              },
+              error: {
+                duration: 5_000,
+              },
+              style: {
+                maxWidth: '500px',
+                padding: '16px 24px',
+                fontSize: '16px',
+                color: 'var(--color-grey-700)',
+                backgroundColor: 'var(--color-grey-0)',
+              },
+            }}
+          />
+        </ThemeProvider>
+      </QueryClientProvider>
+    </>
+  );
+}
